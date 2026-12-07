@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AMV Catalog</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;600;700&family=Poppins:wght@600;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0e0e12;
+    --card-bg: #17171f;
+    --text: #ffffff;
+    --muted: #9e9ea6;
+    --accent: #8e2de2;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Hind Siliguri', 'Poppins', sans-serif;
+    min-height: 100vh;
+  }
+
+  header {
+    text-align: center;
+    padding: 48px 16px 8px;
+  }
+  header h1 {
+    font-size: clamp(1.8rem, 5vw, 2.8rem);
+    font-weight: 800;
+    background: linear-gradient(90deg, #ff6a00, #ee0979, #8e2de2, #00cdac);
+    background-size: 300% 100%;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    animation: shine 6s linear infinite;
+  }
+  header p { color: var(--muted); margin-top: 6px; font-size: 0.95rem; }
+  @keyframes shine { to { background-position: 300% 0; } }
+
+  .categories {
+    display: flex;
+    gap: 22px;
+    overflow-x: auto;
+    padding: 28px 24px 8px;
+    scrollbar-width: none;
+    justify-content: safe center;
+    flex-wrap: wrap;
+  }
+  .categories::-webkit-scrollbar { display: none; }
+
+  .category {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+    background: none;
+    border: none;
+    color: var(--muted);
+    font-family: inherit;
+    font-size: 0.85rem;
+    transition: color .2s;
+  }
+  .category .circle {
+    width: 76px;
+    height: 76px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.6rem;
+    font-weight: 700;
+    color: #fff;
+    border: 3px solid transparent;
+    transition: transform .2s, border-color .2s, box-shadow .2s;
+  }
+  .category:hover .circle { transform: scale(1.08); }
+  .category.active .circle {
+    border-color: #fff;
+    box-shadow: 0 0 0 4px rgba(255,255,255,.15);
+  }
+  .category.active { color: #fff; font-weight: 600; }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    gap: 20px;
+    padding: 24px;
+    max-width: 1200px;
+    margin: 0 auto;
+  }
+
+  .card {
+    background: var(--card-bg);
+    border-radius: 16px;
+    overflow: hidden;
+    cursor: pointer;
+    transition: transform .2s, box-shadow .2s;
+  }
+  .card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 12px 32px rgba(0,0,0,.5);
+  }
+  .thumb {
+    position: relative;
+    aspect-ratio: 16/9;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .thumb img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+  .thumb .play {
+    position: absolute;
+    width: 52px;
+    height: 52px;
+    opacity: .92;
+    filter: drop-shadow(0 4px 12px rgba(0,0,0,.6));
+    transition: transform .2s;
+  }
+  .card:hover .play { transform: scale(1.15); }
+  .card .info { padding: 12px 14px 14px; }
+  .card .info h3 { font-size: 1rem; font-weight: 600; }
+  .card .info span { color: var(--muted); font-size: .8rem; }
+
+  .empty {
+    text-align: center;
+    color: var(--muted);
+    padding: 60px 16px;
+  }
+
+  #playerOverlay {
+    position: fixed;
+    inset: 0;
+    background: #000;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 100;
+  }
+  #playerOverlay.open { display: flex; }
+  #playerOverlay video {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
+  #closeBtn {
+    position: fixed;
+    top: 14px;
+    left: 14px;
+    z-index: 101;
+    background: rgba(255,255,255,.12);
+    border: none;
+    color: #fff;
+    font-size: 1.1rem;
+    padding: 10px 18px;
+    border-radius: 24px;
+    cursor: pointer;
+    backdrop-filter: blur(6px);
+    display: none;
+    font-family: inherit;
+  }
+  #closeBtn.show { display: block; }
+
+  footer {
+    text-align: center;
+    color: var(--muted);
+    font-size: .8rem;
+    padding: 40px 16px;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1 id="ownerName">আমার নাম</h1>
+  <p>4K ভিডিও ক্যাটালগ — এক ক্লিকে দেখুন</p>
+</header>
+
+<nav class="categories" id="categories"></nav>
+
+<main class="grid" id="grid"></main>
+
+<div id="playerOverlay">
+  <video id="video" controls autoplay playsinline></video>
+</div>
+<button id="closeBtn">← ফিরে যান</button>
+
+<footer>© সর্বস্বত্ব সংরক্ষিত — শুধু নিজের / কপিরাইট-মুক্ত ভিডিও ব্যবহার করুন</footer>
+
+<script>
+  // ============ এখানে আপনার তথ্য বদলান ============
+  const OWNER_NAME = "আমার নাম";
+
+  const CATEGORIES = [
+    { name: "অ্যানিমে পৃথিবী", emoji: "🌸", color: "linear-gradient(135deg,#8e2de2,#4a00e0)" },
+    { name: "একশন",       emoji: "🔥", color: "linear-gradient(135deg,#ff6a00,#ee0979)" },
+    { name: "ন্যাচারাল",   emoji: "🌿", color: "linear-gradient(135deg,#02aab0,#00cdac)" },
+    { name: "মুভি",       emoji: "🎬", color: "linear-gradient(135deg,#f7971e,#ffd200)" },
+  ];
+
+  // নতুন ভিডিও: একটা অবজেক্ট যোগ করুন
+  const VIDEOS = [
+    {
+      title: "Naruto AMV",
+      category: "অ্যানিমে পৃথিবী",
+      url: "https://example.com/videos/naruto.mp4",
+      thumb: null,          // থাম্বনেইল ছবির লিংক, না থাকলে গ্রেডিয়েন্ট
+      color: ["#ff6a00", "#ee0979"],
+    },
+    {
+      title: "Demon Slayer",
+      category: "অ্যানিমে পৃথিবী",
+      url: "https://example.com/videos/demonslayer.mp4",
+      thumb: null,
+      color: ["#8e2de2", "#4a00e0"],
+    },
+    {
+      title: "Action Mix",
+      category: "একশন",
+      url: "https://example.com/videos/action.mp4",
+      thumb: null,
+      color: ["#cb2d3e", "#ef473a"],
+    },
+  ];
+  // ===============================================
+
+  document.getElementById("ownerName").textContent = OWNER_NAME;
+  document.title = OWNER_NAME + " — AMV Catalog";
+
+  const categoriesEl = document.getElementById("categories");
+  const gridEl = document.getElementById("grid");
+  const overlay = document.getElementById("playerOverlay");
+  const videoEl = document.getElementById("video");
+  const closeBtn = document.getElementById("closeBtn");
+  let selected = null;
+
+  function renderCategories() {
+    categoriesEl.innerHTML = "";
+    CATEGORIES.forEach(cat => {
+      const btn = document.createElement("button");
+      btn.className = "category" + (selected === cat.name ? " active" : "");
+      btn.innerHTML = `<div class="circle" style="background:${cat.color}">${cat.emoji}</div>${cat.name}`;
+      btn.onclick = () => {
+        selected = selected === cat.name ? null : cat.name;
+        renderCategories();
+        renderGrid();
+      };
+      categoriesEl.appendChild(btn);
+    });
+  }
+
+  function renderGrid() {
+    gridEl.innerHTML = "";
+    const items = VIDEOS.filter(v => !selected || v.category === selected);
+    if (items.length === 0) {
+      gridEl.innerHTML = `<div class="empty" style="grid-column:1/-1">এই ক্যাটাগরিতে এখনো ভিডিও নেই</div>`;
+      return;
+    }
+    items.forEach(v => {
+      const card = document.createElement("div");
+      card.className = "card";
+      const bg = `linear-gradient(135deg,${v.color[0]},${v.color[1]})`;
+      const inner = v.thumb
+        ? `<img src="${v.thumb}" alt="${v.title}">`
+        : "";
+      card.innerHTML = `
+        <div class="thumb" style="background:${bg}">${inner}
+          <svg class="play" viewBox="0 0 24 24" fill="white"><path d="M8 5v14l11-7z"/></svg>
+        </div>
+        <div class="info"><h3>${v.title}</h3><span>${v.category}</span></div>`;
+      card.onclick = () => openPlayer(v);
+      gridEl.appendChild(card);
+    });
+  }
+
+  function openPlayer(v) {
+    videoEl.src = v.url;
+    overlay.classList.add("open");
+    closeBtn.classList.add("show");
+    videoEl.play();
+  }
+
+  function closePlayer() {
+    videoEl.pause();
+    videoEl.removeAttribute("src");
+    videoEl.load();
+    overlay.classList.remove("open");
+    closeBtn.classList.remove("show");
+  }
+
+  closeBtn.onclick = closePlayer;
+  overlay.onclick = e => { if (e.target === overlay) closePlayer(); };
+  document.addEventListener("keydown", e => {
+    if (e.key === "Escape" && overlay.classList.contains("open")) closePlayer();
+  });
+
+  renderCategories();
+  renderGrid();
+</script>
+</body>
+</html>
