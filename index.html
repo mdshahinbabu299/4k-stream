@@ -5,30 +5,26 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>AMV Catalog</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;600;700&family=Poppins:wght@600;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
   :root {
     --bg: #0e0e12;
     --card-bg: #17171f;
     --text: #ffffff;
     --muted: #9e9ea6;
-    --accent: #8e2de2;
   }
   * { margin: 0; padding: 0; box-sizing: border-box; }
   body {
     background: var(--bg);
     color: var(--text);
-    font-family: 'Hind Siliguri', 'Poppins', sans-serif;
+    font-family: 'Hind Siliguri', sans-serif;
     min-height: 100vh;
   }
 
-  header {
-    text-align: center;
-    padding: 48px 16px 8px;
-  }
+  header { text-align: center; padding: 48px 16px 8px; }
   header h1 {
     font-size: clamp(1.8rem, 5vw, 2.8rem);
-    font-weight: 800;
+    font-weight: 700;
     background: linear-gradient(90deg, #ff6a00, #ee0979, #8e2de2, #00cdac);
     background-size: 300% 100%;
     -webkit-background-clip: text;
@@ -71,8 +67,6 @@
     align-items: center;
     justify-content: center;
     font-size: 1.6rem;
-    font-weight: 700;
-    color: #fff;
     border: 3px solid transparent;
     transition: transform .2s, border-color .2s, box-shadow .2s;
   }
@@ -106,9 +100,7 @@
   .thumb {
     position: relative;
     aspect-ratio: 16/9;
-    display: flex;
-    align-items: center;
-    justify-content: center;
+    background: linear-gradient(135deg,#8e2de2,#4a00e0);
   }
   .thumb img {
     width: 100%;
@@ -129,26 +121,25 @@
   .card .info h3 { font-size: 1rem; font-weight: 600; }
   .card .info span { color: var(--muted); font-size: .8rem; }
 
-  .empty {
-    text-align: center;
-    color: var(--muted);
-    padding: 60px 16px;
-  }
+  .empty { text-align: center; color: var(--muted); padding: 60px 16px; }
 
   #playerOverlay {
     position: fixed;
     inset: 0;
     background: #000;
     display: none;
-    align-items: center;
-    justify-content: center;
     z-index: 100;
   }
-  #playerOverlay.open { display: flex; }
-  #playerOverlay video {
-    width: 100%;
-    height: 100%;
-    object-fit: contain;
+  #playerOverlay.open { display: block; }
+  #ytPlayer {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 100vw;
+    height: 56.25vw; /* 16:9, ফুল স্ক্রিন উইডথ */
+    max-height: 100vh;
+    max-width: 177.78vh;
   }
   #closeBtn {
     position: fixed;
@@ -188,14 +179,14 @@
 <main class="grid" id="grid"></main>
 
 <div id="playerOverlay">
-  <video id="video" controls autoplay playsinline></video>
+  <div id="ytPlayer"></div>
 </div>
 <button id="closeBtn">← ফিরে যান</button>
 
-<footer>© সর্বস্বত্ব সংরক্ষিত — শুধু নিজের / কপিরাইট-মুক্ত ভিডিও ব্যবহার করুন</footer>
+<footer>© সর্বস্বত্ব সংরক্ষিত</footer>
 
 <script>
-  // ============ এখানে আপনার তথ্য বদলান ============
+  // ================= এখানে আপনার তথ্য বদলান =================
   const OWNER_NAME = "আমার নাম";
 
   const CATEGORIES = [
@@ -205,31 +196,18 @@
     { name: "মুভি",       emoji: "🎬", color: "linear-gradient(135deg,#f7971e,#ffd200)" },
   ];
 
-  // নতুন ভিডিও: একটা অবজেক্ট যোগ করুন
+  // নতুন ভিডিও: YouTube ভিডিওর ID বসান (লিংকের শেষের অংশ)
+  // যেমন https://youtu.be/dQw4w9WgXcQ  →  youtube: "dQw4w9WgXcQ"
+  // থাম্বনেইল অটো আসবে, আলাদা করে দিতে হবে না।
   const VIDEOS = [
-    {
-      title: "Naruto AMV",
-      category: "অ্যানিমে পৃথিবী",
-      url: "https://example.com/videos/naruto.mp4",
-      thumb: null,          // থাম্বনেইল ছবির লিংক, না থাকলে গ্রেডিয়েন্ট
-      color: ["#ff6a00", "#ee0979"],
-    },
-    {
-      title: "Demon Slayer",
-      category: "অ্যানিমে পৃথিবী",
-      url: "https://example.com/videos/demonslayer.mp4",
-      thumb: null,
-      color: ["#8e2de2", "#4a00e0"],
-    },
-    {
-      title: "Action Mix",
-      category: "একশন",
-      url: "https://example.com/videos/action.mp4",
-      thumb: null,
-      color: ["#cb2d3e", "#ef473a"],
-    },
+    { title: "Naruto AMV",  category: "অ্যানিমে পৃথিবী", youtube: "dQw4w9WgXcQ" },
+    { title: "Demon Slayer", category: "অ্যানিমে পৃথিবী", youtube: "dQw4w9WgXcQ" },
+    { title: "Action Mix",  category: "একশন",          youtube: "dQw4w9WgXcQ" },
   ];
-  // ===============================================
+  // =========================================================
+
+  // প্লে শুরুতে এই কোয়ালিটি চাওয়া হবে (hint)
+  const PREFERRED_QUALITY = "hd1080"; // "hd1080" = Full HD, "highres" = সর্বোচ্চ
 
   document.getElementById("ownerName").textContent = OWNER_NAME;
   document.title = OWNER_NAME + " — AMV Catalog";
@@ -237,9 +215,9 @@
   const categoriesEl = document.getElementById("categories");
   const gridEl = document.getElementById("grid");
   const overlay = document.getElementById("playerOverlay");
-  const videoEl = document.getElementById("video");
   const closeBtn = document.getElementById("closeBtn");
   let selected = null;
+  let ytPlayer = null;
 
   function renderCategories() {
     categoriesEl.innerHTML = "";
@@ -266,12 +244,11 @@
     items.forEach(v => {
       const card = document.createElement("div");
       card.className = "card";
-      const bg = `linear-gradient(135deg,${v.color[0]},${v.color[1]})`;
-      const inner = v.thumb
-        ? `<img src="${v.thumb}" alt="${v.title}">`
-        : "";
+      const thumb = `https://i.ytimg.com/vi/${v.youtube}/hqdefault.jpg`;
       card.innerHTML = `
-        <div class="thumb" style="background:${bg}">${inner}
+        <div class="thumb">
+          <img src="${thumb}" alt="${v.title}" loading="lazy"
+               onerror="this.style.display='none'">
           <svg class="play" viewBox="0 0 24 24" fill="white"><path d="M8 5v14l11-7z"/></svg>
         </div>
         <div class="info"><h3>${v.title}</h3><span>${v.category}</span></div>`;
@@ -280,26 +257,53 @@
     });
   }
 
+  function requestQuality() {
+    if (!ytPlayer || !ytPlayer.setPlaybackQualityRange) return;
+    try {
+      ytPlayer.setPlaybackQualityRange(PREFERRED_QUALITY, PREFERRED_QUALITY);
+    } catch (e) {
+      try { ytPlayer.setPlaybackQuality(PREFERRED_QUALITY); } catch (e2) {}
+    }
+  }
+
   function openPlayer(v) {
-    videoEl.src = v.url;
     overlay.classList.add("open");
     closeBtn.classList.add("show");
-    videoEl.play();
+    ytPlayer = new YT.Player("ytPlayer", {
+      videoId: v.youtube,
+      playerVars: {
+        autoplay: 1,
+        rel: 0,
+        modestbranding: 1,
+        playsinline: 0,
+        vq: PREFERRED_QUALITY,
+      },
+      events: {
+        onReady: () => { requestQuality(); ytPlayer.playVideo(); },
+        onStateChange: ev => { if (ev.data === YT.PlayerState.PLAYING) requestQuality(); },
+      },
+    });
   }
 
   function closePlayer() {
-    videoEl.pause();
-    videoEl.removeAttribute("src");
-    videoEl.load();
+    if (ytPlayer && ytPlayer.destroy) {
+      try { ytPlayer.destroy(); } catch (e) {}
+    }
+    ytPlayer = null;
+    document.getElementById("ytPlayer").innerHTML = "";
     overlay.classList.remove("open");
     closeBtn.classList.remove("show");
   }
 
   closeBtn.onclick = closePlayer;
-  overlay.onclick = e => { if (e.target === overlay) closePlayer(); };
   document.addEventListener("keydown", e => {
     if (e.key === "Escape" && overlay.classList.contains("open")) closePlayer();
   });
+
+  // YouTube iframe API লোড
+  const tag = document.createElement("script");
+  tag.src = "https://www.youtube.com/iframe_api";
+  document.head.appendChild(tag);
 
   renderCategories();
   renderGrid();
